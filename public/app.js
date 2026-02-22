@@ -220,8 +220,18 @@ function timeAgo(ts) {
 const consoleEl = $('console');
 const MAX_LOG_LINES = 2000;
 
+// Label shown in the fixed-width tag column
+const LOG_LABELS = {
+  page:    'PAGE ',
+  asset:   'ASSET',
+  error:   'ERROR',
+  warn:    'WARN ',
+  success: ' OK  ',
+  info:    'INFO ',
+  dim:     '     ',
+};
+
 function log(text, type = 'info', extra = '') {
-  // Enforce max lines to prevent DOM bloat
   while (consoleEl.children.length >= MAX_LOG_LINES) {
     consoleEl.removeChild(consoleEl.firstChild);
   }
@@ -229,13 +239,14 @@ function log(text, type = 'info', extra = '') {
   const line = document.createElement('div');
   line.className = `log-line log-${type}`;
 
-  const prefix = document.createElement('span');
-  prefix.className = 'log-prefix';
-  prefix.textContent = type === 'page' ? '●' : type === 'asset' ? '○' : type === 'error' ? '✕' : type === 'success' ? '✓' : '›';
+  // Fixed-width label badge (PAGE, ASSET, ERROR…)
+  const badge = document.createElement('span');
+  badge.className = 'log-badge';
+  badge.textContent = LOG_LABELS[type] || '     ';
 
-  const textNode = document.createTextNode(' ' + text);
+  const textNode = document.createTextNode(text);
 
-  line.appendChild(prefix);
+  line.appendChild(badge);
   line.appendChild(textNode);
 
   if (extra) {
@@ -250,7 +261,7 @@ function log(text, type = 'info', extra = '') {
 }
 
 function clearConsole() {
-  consoleEl.innerHTML = '<div class="log-line log-dim"><span class="log-prefix">›</span> Console cleared.</div>';
+  consoleEl.innerHTML = '<div class="log-line log-dim"><span class="log-badge">     </span> Ready.</div>';
 }
 
 // ─── SPEED & ETA TRACKER ───────────────────────────────────────────────────
@@ -678,7 +689,7 @@ function handleEvent(data) {
       state.stats.bytes += data.size || 0;
       state.stats.downloaded++;
       trackBytesReceived(data.size || 0);
-      log(shortenUrl(data.url), 'page', formatBytes(data.size || 0));
+      log(data.url, 'page', formatBytes(data.size || 0));
       break;
 
     case 'asset':
@@ -686,7 +697,7 @@ function handleEvent(data) {
       state.stats.bytes += data.size || 0;
       state.stats.downloaded++;
       trackBytesReceived(data.size || 0);
-      log(shortenUrl(data.url), 'asset', formatBytes(data.size || 0));
+      log(data.url, 'asset', formatBytes(data.size || 0));
       break;
 
     case 'discovered':
@@ -696,11 +707,11 @@ function handleEvent(data) {
     case 'error':
       state.stats.errors++;
       state.errors.push({ url: data.url, message: data.message });
-      log(`${shortenUrl(data.url)} — ${data.message}`, 'error');
+      log(`${data.url}  —  ${data.message}`, 'error');
       break;
 
     case 'info':
-      log(data.message, 'dim');
+      log(data.message, 'info');
       break;
 
     case 'done':
