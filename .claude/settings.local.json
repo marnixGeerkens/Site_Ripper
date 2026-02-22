@@ -1,0 +1,15 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(echo server.js: SYNTAX OK:*)",
+      "Bash(cd C:\\\\Claude Code\\\\Site Ripper:*)",
+      "Bash(echo \\(server stopped after 3s — expected\\):*)",
+      "Bash(echo:*)",
+      "Bash(netstat -ano)",
+      "Bash(xargs -I {} taskkill //PID {} //F)",
+      "Bash(start:*)",
+      "Bash(gh --version 2>&1 && gh auth status 2>&1)",
+      "Bash(git --version && git config --global user.name 2>&1 && git config --global user.email 2>&1)"
+    ]
+  }
+}
