@@ -1,0 +1,13 @@
+{
+  "name": "site-ripper",
+  "version": "2.0.0",
+  "description": "Download entire websites as a ZIP archive",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=16"
+  },
+  "license": "MIT"
+}

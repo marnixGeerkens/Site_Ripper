@@ -18,7 +18,7 @@ const zlib       = require("zlib");
 const { URL }    = require("url");
 const { exec }   = require("child_process");
 
-const PORT       = 3847;
+const PORT       = process.env.PORT || 3847;
 const PUBLIC_DIR = path.join(__dirname, "public");
 const TMP_DIR    = os.tmpdir();
 
@@ -760,7 +760,7 @@ const server = http.createServer((req, res) => {
 });
 
 // ─── START ───────────────────────────────────────────────────────────────────
-server.listen(PORT, "127.0.0.1", () => {
+server.listen(PORT, "0.0.0.0", () => {
   const url = `http://localhost:${PORT}`;
 
   console.log("");
