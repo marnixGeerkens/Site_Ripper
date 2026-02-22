@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Site Ripper v2</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <!-- Visual overlays -->
+  <div class="noise-overlay" aria-hidden="true"></div>
+  <div class="grid-bg" aria-hidden="true"></div>
+
+  <!-- ── APP SHELL ───────────────────────────────────────── -->
+  <div class="app-shell">
+
+    <!-- Header -->
+    <header class="app-header">
+      <div class="header-left">
+        <div class="logo-mark" aria-hidden="true">SR</div>
+        <span class="logo-name">Site Ripper</span>
+        <span class="logo-version">v2.0</span>
+      </div>
+      <nav class="header-right" aria-label="App controls">
+        <button class="icon-btn" id="btnKeyHelp" title="Keyboard shortcuts (?)">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><rect x="1" y="3" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M4 7h1M6 7h1M8 7h1M10 7h1M4 10h8M12 7h1" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+        </button>
+        <button class="icon-btn" id="btnTheme" title="Toggle theme (T)" aria-label="Toggle dark/light mode">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 2a6 6 0 1 0 0 12A6 6 0 0 0 8 2zm0 1v10a5 5 0 0 1 0-10z"/></svg>
+        </button>
+      </nav>
+    </header>
+
+    <!-- Main two-panel layout -->
+    <main class="app-main">
+
+      <!-- ── LEFT PANEL: Controls ──────────────────────────── -->
+      <aside class="panel panel-left" aria-label="Download controls">
+
+        <!-- URL input -->
+        <div class="control-section url-section">
+          <div class="drop-zone" id="dropZone" role="region" aria-label="URL drop zone">
+            <input
+              type="url"
+              id="urlInput"
+              class="url-input"
+              placeholder="https://example.com"
+              spellcheck="false"
+              autocomplete="off"
+              aria-label="Website URL to download"
+            >
+            <div class="drop-hint" aria-hidden="true">
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path d="M8 1v9M5 7l3 3 3-3M2 12v1a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1v-1" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg>
+              Drop a URL here
+            </div>
+          </div>
+        </div>
+
+        <!-- Depth slider -->
+        <div class="control-section">
+          <div class="control-header">
+            <label class="control-label" for="optDepth">Crawl Depth</label>
+            <span class="control-value" id="depthValue">2</span>
+          </div>
+          <input type="range" id="optDepth" class="range-input" min="1" max="10" value="2" aria-label="Crawl depth 1 to 10">
+          <div class="range-hint" id="depthHint">Page + linked pages</div>
+        </div>
+
+        <!-- Request delay -->
+        <div class="control-section">
+          <div class="control-header">
+            <label class="control-label" for="optDelay">Request Delay</label>
+            <span class="control-value"><span id="delayValue">200</span>ms</span>
+          </div>
+          <input type="range" id="optDelay" class="range-input" min="0" max="2000" value="200" step="50" aria-label="Delay between requests in milliseconds">
+        </div>
+
+        <!-- File type filters -->
+        <div class="control-section">
+          <div class="control-header">
+            <span class="control-label">Download Types</span>
+            <button class="link-btn" id="btnSelectAll">All</button>
+          </div>
+          <div class="type-chips" role="group" aria-label="File types to download">
+            <label class="type-chip" data-type="html">
+              <input type="checkbox" checked> HTML
+            </label>
+            <label class="type-chip" data-type="css">
+              <input type="checkbox" checked> CSS
+            </label>
+            <label class="type-chip" data-type="js">
+              <input type="checkbox" checked> JS
+            </label>
+            <label class="type-chip" data-type="images">
+              <input type="checkbox" checked> Images
+            </label>
+            <label class="type-chip" data-type="fonts">
+              <input type="checkbox" checked> Fonts
+            </label>
+            <label class="type-chip" data-type="video">
+              <input type="checkbox"> Video
+            </label>
+            <label class="type-chip" data-type="documents">
+              <input type="checkbox" checked> Docs
+            </label>
+          </div>
+        </div>
+
+        <!-- Options row -->
+        <div class="control-section options-row">
+          <label class="toggle-label">
+            <span class="control-label">Same domain only</span>
+            <div class="toggle-switch">
+              <input type="checkbox" id="optDomain" checked aria-label="Restrict crawl to same domain">
+              <span class="toggle-track"><span class="toggle-thumb"></span></span>
+            </div>
+          </label>
+          <label class="toggle-label">
+            <span class="control-label">Rewrite links</span>
+            <div class="toggle-switch">
+              <input type="checkbox" id="optRewrite" checked aria-label="Rewrite links for offline browsing">
+              <span class="toggle-track"><span class="toggle-thumb"></span></span>
+            </div>
+          </label>
+        </div>
+
+        <!-- Advanced options (collapsed) -->
+        <details class="advanced-section" id="advancedSection">
+          <summary class="advanced-toggle">
+            <svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor" class="chevron" aria-hidden="true"><path d="M2 4l4 4 4-4" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg>
+            Advanced
+          </summary>
+          <div class="advanced-body">
+            <div class="control-group-sm">
+              <label class="label-sm" for="optMaxPages">Max Pages</label>
+              <input type="number" id="optMaxPages" class="number-input" value="500" min="1" max="50000">
+            </div>
+            <div class="control-group-sm">
+              <label class="label-sm" for="optUserAgent">User Agent</label>
+              <select id="optUserAgent" class="select-input">
+                <option value="chrome">Chrome 120</option>
+                <option value="firefox">Firefox 121</option>
+                <option value="safari">Safari 17</option>
+                <option value="googlebot">Googlebot</option>
+              </select>
+            </div>
+          </div>
+        </details>
+
+        <!-- Action buttons -->
+        <div class="action-section">
+          <button class="btn-rip" id="btnRip" aria-label="Start download (Enter)">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 1L14 8L8 15M2 8h12" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            RIP IT
+          </button>
+          <div class="action-row" id="actionRow" style="display:none">
+            <button class="btn-pause" id="btnPause" aria-label="Pause download">
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor" aria-hidden="true"><rect x="2" y="2" width="4" height="10" rx="1"/><rect x="8" y="2" width="4" height="10" rx="1"/></svg>
+              Pause
+            </button>
+            <button class="btn-stop" id="btnStop" aria-label="Stop download">
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor" aria-hidden="true"><rect x="2" y="2" width="10" height="10" rx="1"/></svg>
+              Stop
+            </button>
+          </div>
+        </div>
+
+        <!-- History -->
+        <div class="history-section">
+          <div class="section-header">
+            <span class="section-label">Recent</span>
+            <button class="link-btn" id="btnClearHistory" title="Clear history">Clear</button>
+          </div>
+          <div class="history-list" id="historyList" role="list">
+            <div class="empty-state">No downloads yet</div>
+          </div>
+        </div>
+
+      </aside>
+
+      <!-- ── RIGHT PANEL: Output ───────────────────────────── -->
+      <section class="panel panel-right" aria-label="Download output">
+
+        <!-- Progress -->
+        <div class="progress-section">
+          <div class="progress-bar-wrap">
+            <div class="progress-bar" id="progressBar" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">
+              <div class="progress-fill" id="progressFill"></div>
+            </div>
+            <span class="progress-pct" id="progressPct">—</span>
+          </div>
+          <div class="progress-meta" id="progressMeta" aria-live="polite"></div>
+        </div>
+
+        <!-- Tab switcher -->
+        <div class="tab-bar" role="tablist">
+          <button class="tab-btn active" id="tabConsole" role="tab" aria-selected="true" aria-controls="consolePanel" data-tab="console">
+            <svg width="13" height="13" viewBox="0 0 13 13" fill="currentColor" aria-hidden="true"><rect x="1" y="1" width="11" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M3 4l2 2-2 2M7 8h3" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+            Console
+          </button>
+          <button class="tab-btn" id="tabDashboard" role="tab" aria-selected="false" aria-controls="dashboardPanel" data-tab="dashboard" disabled>
+            <svg width="13" height="13" viewBox="0 0 13 13" fill="currentColor" aria-hidden="true"><circle cx="6.5" cy="6.5" r="5.5" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M6.5 6.5L6.5 2.5M6.5 6.5L9.5 5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+            Dashboard
+            <span class="tab-badge hidden" id="tabBadge">●</span>
+          </button>
+          <div class="tab-spacer"></div>
+          <button class="icon-btn tab-action" id="btnClearConsole" title="Clear console">
+            <svg width="13" height="13" viewBox="0 0 13 13" fill="currentColor" aria-hidden="true"><path d="M2 2l9 9M11 2L2 11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          </button>
+        </div>
+
+        <!-- Console panel -->
+        <div class="tab-panel" id="consolePanel" role="tabpanel" aria-labelledby="tabConsole">
+          <div class="console-body" id="console" aria-live="polite" aria-atomic="false">
+            <div class="log-line log-dim">
+              <span class="log-prefix">›</span>
+              Ready. Paste a URL or drop one here.
+            </div>
+          </div>
+        </div>
+
+        <!-- Dashboard panel (hidden until done) -->
+        <div class="tab-panel hidden" id="dashboardPanel" role="tabpanel" aria-labelledby="tabDashboard">
+          <div class="dashboard-body" id="dashboardBody">
+            <div class="dash-empty">Complete a download to see stats</div>
+          </div>
+        </div>
+
+        <!-- Stats footer -->
+        <footer class="stats-footer" aria-label="Download statistics">
+          <div class="stat-item">
+            <span class="stat-label">Pages</span>
+            <strong class="stat-val" id="statPages">0</strong>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">Assets</span>
+            <strong class="stat-val" id="statAssets">0</strong>
+          </div>
+          <div class="stat-item stat-error">
+            <span class="stat-label">Errors</span>
+            <strong class="stat-val" id="statErrors">0</strong>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">Size</span>
+            <strong class="stat-val" id="statSize">0 B</strong>
+          </div>
+          <div class="stat-item stat-speed">
+            <span class="stat-label">Speed</span>
+            <strong class="stat-val" id="statSpeed">—</strong>
+          </div>
+        </footer>
+
+      </section>
+    </main>
+
+  </div><!-- /.app-shell -->
+
+  <!-- ── KEYBOARD SHORTCUTS MODAL ──────────────────────────── -->
+  <div class="modal-backdrop" id="keyHelpBackdrop" style="display:none" role="dialog" aria-modal="true" aria-labelledby="keyHelpTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 class="modal-title" id="keyHelpTitle">Keyboard Shortcuts</h2>
+        <button class="icon-btn" id="btnCloseKeyHelp" aria-label="Close">✕</button>
+      </div>
+      <div class="shortcuts-grid">
+        <kbd>Enter</kbd><span>Start rip</span>
+        <kbd>Space</kbd><span>Pause / Resume</span>
+        <kbd>Esc</kbd><span>Stop download</span>
+        <kbd>T</kbd><span>Toggle theme</span>
+        <kbd>L</kbd><span>Clear console</span>
+        <kbd>?</kbd><span>This help</span>
+        <kbd>1</kbd><span>Focus Console tab</span>
+        <kbd>2</kbd><span>Focus Dashboard tab</span>
+        <kbd>Ctrl+U</kbd><span>Focus URL input</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── TOAST CONTAINER ───────────────────────────────────── -->
+  <div class="toast-container" id="toastContainer" aria-live="assertive" aria-atomic="true"></div>
+
+  <!-- ── CONFETTI CANVAS ───────────────────────────────────── -->
+  <canvas id="confettiCanvas" class="confetti-canvas" aria-hidden="true"></canvas>
+
+  <script src="app.js" type="module"></script>
+</body>
+</html>
