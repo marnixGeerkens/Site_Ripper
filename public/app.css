@@ -6,6 +6,49 @@
 /* ── Reset & Base ─────────────────────────────────────────── */
 *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
 
+/* ── Promo Banner ─────────────────────────────────────────── */
+.promo-banner {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 10000;
+  background: #ffffff;
+  border-bottom: 1px solid #e5e7eb;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+  padding: 9px 16px;
+  text-align: center;
+  font-family: 'Space Grotesk', system-ui, sans-serif;
+  font-size: 13.5px;
+  color: #1a1a2e;
+  line-height: 1.4;
+  cursor: default;
+  transition: background 0.15s ease, box-shadow 0.15s ease;
+}
+
+.promo-banner:hover {
+  background: #f9fafb;
+  box-shadow: 0 1px 8px rgba(0, 0, 0, 0.1);
+}
+
+.promo-link {
+  font-weight: 700;
+  color: #1a1a2e;
+  text-decoration: none;
+  border-bottom: 1.5px solid transparent;
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+
+.promo-link:hover {
+  color: #000;
+  border-bottom-color: #1a1a2e;
+}
+
+/* Push everything below the banner */
+body {
+  padding-top: 38px;
+}
+
 /* ── Design Tokens ────────────────────────────────────────── */
 :root {
   /* Dark theme (default) */
